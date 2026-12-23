@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sổ chi tiêu</title>
+<meta name="claude:search" content="Khung ứng dụng quản lý chi tiêu cá nhân với thực đơn chính gồm Trang chủ, Giao dịch, Báo cáo và Cài đặt. Thực đơn nằm bên trái trên máy tính và thành thanh tab ở dưới trên điện thoại. Giao diện sáng hoặc tối theo thiết bị, tương tự một app ngân hàng hoặc sổ thu chi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F2F5F7;--surface:#FFFFFF;--ink:#14212B;--muted:#5E6B76;--line:#DCE3E8;--accent:#1F6F5C;--accent-soft:#DDEFE9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1719;--surface:#172124;--ink:#E6EEF0;--muted:#98A6AD;--line:#26343A;--accent:#5CC4A6;--accent-soft:#1B3A34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1719;--surface:#172124;--ink:#E6EEF0;--muted:#98A6AD;--line:#26343A;--accent:#5CC4A6;--accent-soft:#1B3A34;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.5;min-height:100vh}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav{background:var(--surface);border-right:1px solid var(--line);padding:24px 14px;position:sticky;top:0;height:100vh;align-self:start}
+.brand{font-weight:600;font-size:1.1rem;padding:0 12px 24px}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+nav a svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:40px clamp(20px,5vw,56px);max-width:860px}
+h1{font-size:1.75rem;font-weight:600;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 28px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:32px;max-width:520px}
+.empty p{margin:0 0 16px;color:var(--muted)}
+.btn{font:inherit;font-weight:500;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h2{font-size:1rem;font-weight:600;margin:32px 0 10px}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px;max-width:560px}
+.group.off{opacity:.45;pointer-events:none}
+.row,.block{padding:16px 18px;border-bottom:1px solid var(--line)}
+.group>:last-child{border-bottom:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.t{font-weight:500}
+.d{color:var(--muted);font-size:.875rem;margin-top:2px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.sw{flex:none;width:46px;height:26px;border-radius:13px;border:0;background:var(--line);position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.sw:focus-visible,.seg button:focus-visible,.chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:100%}
+.seg button{font:inherit;font-size:.9rem;background:transparent;color:var(--muted);border:0;padding:8px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.preview{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:.875rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:.875rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);text-decoration:line-through}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(92vw,420px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-size:.9rem;z-index:20}
+#toast[hidden]{display:none}
+.cw{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.chips .cw button{border:0;background:transparent}
+.chips .cw button:first-child{border-radius:999px 0 0 999px;padding-right:6px}
+.chips .cw button:last-child{padding-left:6px;color:var(--muted)}
+.chips .cw button[aria-pressed="true"]{background:var(--accent-soft)}
+.addbank{display:flex;gap:8px;margin-top:12px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.ch{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.ch .l{font-size:.85rem;color:var(--muted);font-weight:500}
+.sum{font-weight:600;font-size:1.05rem;margin-top:2px;overflow-wrap:anywhere}
+.item{padding:10px 14px;border-bottom:1px solid var(--line);font-size:.9rem;overflow-wrap:anywhere}
+.item:last-child{border-bottom:0}
+.item .bk{color:var(--muted);font-size:.8rem}
+.item .pos{color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+.stat{border-radius:14px;padding:16px}
+.sl{font-size:.9rem;color:var(--muted)}
+.sv{font-size:1.4rem;font-weight:600;margin-top:6px;overflow-wrap:anywhere}
+.c1{background:rgba(124,108,255,.12)}
+.c2{background:rgba(31,160,110,.14)}
+.c3{background:rgba(255,140,80,.14)}
+.c4{background:rgba(240,90,110,.12)}
+.col .sum{display:none}
+.daybar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.daybar button:not(.btn){font:inherit;font-size:1.2rem;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.daybar button:disabled{opacity:.4;cursor:default}
+.daybar input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.dlabel{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.totbar{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.totbar .tt{grid-column:1/-1;font-weight:600}
+.totbar .tl{font-size:.8rem;color:var(--muted)}
+.totbar .tv{font-weight:600;overflow-wrap:anywhere}
+#clrTx{margin-top:12px}
+#clrTx[hidden]{display:none}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:560px}
+@media (max-width:720px){.cols{gap:6px}.ch,.item{padding-left:8px;padding-right:8px}.sum{font-size:.9rem}.item{font-size:.8rem}}
+.addbank input{flex:1;min-width:0;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.addbank input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sel{margin-top:10px;width:100%;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+section[hidden]{display:none}
+@media (max-width:720px){
+.app{grid-template-columns:1fr}
+nav{position:fixed;inset:auto 0 0 0;height:auto;top:auto;border-right:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.brand{display:none}
+nav ul{flex-direction:row;gap:0}
+nav li{flex:1}
+nav a{flex-direction:column;gap:2px;font-size:.72rem;padding:8px 4px;justify-content:center}
+main{padding-bottom:110px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Thực đơn chính">
+<div class="brand">Sổ chi tiêu</div>
+<ul>
+<li><a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Trang chủ</a></li>
+<li><a href="#transactions"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg>Giao dịch</a></li>
+<li><a href="#reports"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Báo cáo</a></li>
+<li><a href="#settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Cài đặt</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<section id="home"><h1>Trang chủ</h1><p class="sub">Tổng quan thu chi của bạn.</p><div class="empty"><p>Bạn chưa có giao dịch nào. Thêm khoản đầu tiên để thấy số dư ở đây.</p><button class="btn" data-go="transactions">Thêm giao dịch</button></div>
+<h2>Thông báo</h2>
+<div class="group">
+<div class="row"><div><div class="t">Thông báo biến động số dư</div><div class="d">Báo ngay khi có tiền vào hoặc tiền ra.</div></div><button class="sw" id="swNotify" role="switch" aria-checked="true" aria-label="Thông báo biến động số dư"></button></div>
+<div class="row"><div><div class="t">Nghe thử thông báo</div><div class="d">Phát âm báo và hiện một thông báo mẫu.</div></div><button class="btn ghost" id="testBtn">Nghe thử</button></div>
+<div class="row"><div><div class="t">Hạn chế sử dụng pin</div><div class="d">Bật để tiết kiệm pin. Thông báo có thể đến chậm hơn.</div></div><button class="sw" id="swBattery" role="switch" aria-checked="false" aria-label="Hạn chế sử dụng pin"></button></div>
+</div>
+<h2>Tùy chỉnh thông báo</h2>
+<div class="group" id="custom">
+<div class="block"><div class="t">Theo loại thông báo</div><div class="seg" id="segType" role="radiogroup" aria-label="Loại thông báo"><button role="radio" data-v="all">Tất cả</button><button role="radio" data-v="in">Tiền vào</button><button role="radio" data-v="out">Tiền ra</button></div></div>
+<div class="block"><div class="t">Định dạng thông báo</div><div class="seg" id="segFmt" role="radiogroup" aria-label="Định dạng thông báo"><button role="radio" data-v="compact">Gọn</button><button role="radio" data-v="full">Đầy đủ</button><button role="radio" data-v="amount">Chỉ số tiền</button></div><div class="preview" id="preview"></div></div>
+<div class="block"><div class="t">Bỏ qua thông báo từ ngân hàng</div><div class="d">Trang web không đọc được ứng dụng đã cài trên máy, nên danh sách để trống. Thêm ngân hàng bạn dùng, rồi chạm tên để bỏ qua.</div><div class="chips" id="banks"></div><div class="addbank"><input id="bankIn" list="appList" placeholder="Tên ngân hàng" aria-label="Tên ngân hàng"><datalist id="appList"></datalist><button class="btn ghost" id="bankAdd">Thêm</button></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</section>
+<section id="transactions" hidden><h1>Giao dịch</h1><p class="sub">Lấy từ thông báo biến động số dư. Dữ liệu mẫu, đơn vị VND.</p>
+<div class="daybar"><button id="dPrev" aria-label="Ngày trước">‹</button><input type="date" id="dayIn" aria-label="Chọn ngày"><button id="dNext" aria-label="Ngày sau">›</button><button class="btn ghost" id="dToday">Hôm nay</button></div>
+<div class="dlabel" id="dayLabel"></div>
+<div class="cols" id="cols"></div>
+<div class="totbar" id="totbar"></div>
+<button class="btn ghost" id="clrTx" hidden>Xoá thông báo đã nhận</button></section>
+<section id="reports" hidden><h1>Báo cáo</h1><p class="sub">Doanh thu và giao dịch. Dữ liệu mẫu.</p><div class="stats" id="stats"></div><h2>Doanh thu 7 ngày qua</h2><div class="chart" id="chart"></div></section>
+<section id="settings" hidden><h1>Cài đặt</h1><p class="sub">Đọc thông báo và âm thanh.</p>
+<div class="group"><div class="row"><div><div class="t">Đọc thông báo ngay cả khi tắt ứng dụng</div><div class="d">Cho phép ứng dụng chạy nền để đọc thông báo. Lưu ý: nếu dịch vụ nền dừng hoạt động, bạn cần mở lại ứng dụng để khởi động lại dịch vụ.</div></div><button class="sw" data-k="bg" role="switch" aria-checked="true" aria-label="Đọc thông báo ngay cả khi tắt ứng dụng"></button></div></div>
+<h2>Cài đặt thông báo</h2>
+<div class="group">
+<div class="block"><div class="t">Cài đặt giọng nói</div><select class="sel" id="voiceSel" aria-label="Giọng nói"></select><button class="btn ghost" id="ttsBtn" hidden style="margin-top:10px">Mở cài đặt giọng nói của máy</button></div>
+<div class="row"><div><div class="t">Quyền truy cập thông báo</div><div class="d" id="permState"></div></div><button class="btn ghost" id="permBtn">Cấp quyền</button></div>
+<div class="row"><div class="t">Phát TingTing khi đọc thông báo</div><button class="sw" data-k="ting" role="switch" aria-checked="true" aria-label="Phát TingTing khi đọc thông báo"></button></div>
+<div class="row"><div class="t">Nhắc lại thông báo</div><button class="sw" data-k="repeat" role="switch" aria-checked="false" aria-label="Nhắc lại thông báo"></button></div>
+<div class="row"><div class="t">Cho phép thông báo trong chế độ Im lặng/Không làm phiền</div><button class="sw" data-k="silent" role="switch" aria-checked="true" aria-label="Cho phép thông báo trong chế độ Im lặng hoặc Không làm phiền"></button></div>
+<div class="row"><div class="t">Giảm âm lượng ứng dụng khác khi phát thông báo</div><button class="sw" data-k="duck" role="switch" aria-checked="true" aria-label="Giảm âm lượng ứng dụng khác khi phát thông báo"></button></div>
+<div class="row"><div class="t">Tăng âm lượng tối đa khi phát thông báo</div><button class="sw" data-k="maxvol" role="switch" aria-checked="true" aria-label="Tăng âm lượng tối đa khi phát thông báo"></button></div>
+<div class="block"><div class="t">Âm thanh đầu ra</div><div class="d">Ứng dụng sẽ phát thông báo theo âm thanh đầu ra với âm lượng cài đặt tương ứng.</div><div class="seg" id="segOut" role="radiogroup" aria-label="Âm thanh đầu ra"><button role="radio" data-v="speaker">Loa ngoài</button><button role="radio" data-v="headset">Tai nghe</button></div><div class="seg" id="segStream" role="radiogroup" aria-label="Loại âm lượng"><button role="radio" data-v="media">Media</button><button role="radio" data-v="notification">Thông báo</button><button role="radio" data-v="ringtone">Nhạc chuông</button></div></div>
+</div><h2 id="devH" hidden>Quyền và âm thanh của máy</h2><div class="group" id="devG" hidden><div class="row"><div><div class="t">Quyền ứng dụng</div><div class="d">Xem và cấp quyền cho Sổ chi tiêu.</div></div><button class="btn ghost" data-dev="openAppSettings">Mở</button></div><div class="row"><div><div class="t">Âm thanh và rung</div><div class="d">Chỉnh âm lượng Media, Thông báo, Nhạc chuông của máy.</div></div><button class="btn ghost" data-dev="openSoundSettings">Mở</button></div><div class="row"><div><div class="t">Thông báo của ứng dụng</div><div class="d">Bật hoặc tắt thông báo, âm báo của Sổ chi tiêu.</div></div><button class="btn ghost" data-dev="openAppNotificationSettings">Mở</button></div><div class="row"><div><div class="t">Không làm phiền</div><div class="d">Cho phép đọc thông báo khi máy ở chế độ Im lặng.</div></div><button class="btn ghost" data-dev="openDndAccess">Mở</button></div></div></section>
+</main>
+</div>
+<script>
+var names=["home","transactions","reports","settings"];
+function show(){
+  var h=(location.hash||"").replace("#","");
+  if(names.indexOf(h)<0)h="home";
+  names.forEach(function(n){
+    document.getElementById(n).hidden=(n!==h);
+    var a=document.querySelector('nav a[href="#'+n+'"]');
+    if(n===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  });
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-go]");
+  if(b){location.hash=b.getAttribute("data-go");}
+});
+var S={on:true,battery:false,type:"all",fmt:"compact",ignore:[],banks:[],voice:"",added:[],o:{bg:true,ting:true,repeat:false,silent:true,duck:true,maxvol:true,out:"speaker",stream:"media"}};
+try{var raw=localStorage.getItem("sct");if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+var NAT=false,N=null,NTX=[];
+try{NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());if(NAT)N=Capacitor.registerPlugin("SctNative");}catch(e){}
+function save(){try{localStorage.setItem("sct",JSON.stringify(S));}catch(e){}if(NAT)try{N.saveSettings({json:JSON.stringify(S)});}catch(e){}}
+function sample(){
+  var out=S.type==="out",amt=out?"-150.000 VND":"+10.000.000 VND";
+  if(S.fmt==="amount")return amt;
+  if(S.fmt==="compact")return "Tài khoản của quý khách: "+amt;
+  return "Tài khoản ...1234 của quý khách: "+amt+". Số dư 12.340.000 VND. Nội dung: "+(out?"Cà phê sáng":"Lương tháng 12");
+}
+function render(){
+  document.getElementById("swNotify").setAttribute("aria-checked",S.on);
+  document.getElementById("swBattery").setAttribute("aria-checked",S.battery);
+  document.getElementById("custom").classList.toggle("off",!S.on);
+  [["segType","type"],["segFmt","fmt"]].forEach(function(p){
+    document.querySelectorAll("#"+p[0]+" button").forEach(function(b){b.setAttribute("aria-checked",b.dataset.v===S[p[1]]);});
+  });
+  var box=document.getElementById("banks");box.innerHTML="";
+  if(!S.banks.length){var em=document.createElement("div");em.className="d";em.textContent="Chưa có ngân hàng nào.";box.appendChild(em);}
+  S.banks.forEach(function(n){
+    var w=document.createElement("span");w.className="cw";
+    var b=document.createElement("button");b.textContent=n;
+    b.setAttribute("aria-pressed",S.ignore.indexOf(n)>=0);
+    b.onclick=function(){var i=S.ignore.indexOf(n);if(i>=0)S.ignore.splice(i,1);else S.ignore.push(n);save();render();};
+    var x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Xoá "+n);
+    x.onclick=function(){(S.removed=S.removed||[]).push(n);S.banks.splice(S.banks.indexOf(n),1);var i=S.ignore.indexOf(n);if(i>=0)S.ignore.splice(i,1);save();render();};
+    w.appendChild(b);w.appendChild(x);box.appendChild(w);
+  });
+  document.getElementById("preview").textContent=sample();
+}
+function wav(){
+  var r=22050,n=Math.floor(r*.45),d=new Uint8Array(44+n),v=new DataView(d.buffer),i;
+  function s(o,t){for(var k=0;k<t.length;k++)d[o+k]=t.charCodeAt(k);}
+  s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
+  for(i=0;i<n;i++){var t=i/r,hi=t>=.2,f=hi?1175:880,lt=hi?t-.2:t,env=Math.max(0,1-lt/.2);d[44+i]=128+Math.round(Math.sin(2*Math.PI*f*t)*90*env);}
+  var b="";for(i=0;i<d.length;i++)b+=String.fromCharCode(d[i]);
+  return "data:audio/wav;base64,"+btoa(b);
+}
+function webAudio(cb){
+  try{
+    var C=window.AudioContext||window.webkitAudioContext,c=new C();
+    var go=function(){
+      var t=c.currentTime;
+      [880,1175].forEach(function(f,i){
+        var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);
+        g.gain.setValueAtTime(.3,t+i*.18);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.16);
+        o.start(t+i*.18);o.stop(t+i*.18+.17);
+      });
+      cb(true);
+    };
+    if(c.state==="suspended"&&c.resume)c.resume().then(go,function(){cb(false);});else go();
+  }catch(e){cb(false);}
+}
+function beep(cb){
+  try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}
+  try{
+    var a=new Audio(wav()),p=a.play();
+    if(p&&p.then)p.then(function(){cb(true);},function(){webAudio(cb);});else cb(true);
+  }catch(e){webAudio(cb);}
+}
+var tt;
+function toast(m){var el=document.getElementById("toast");el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(function(){el.hidden=true;},3500);}
+document.getElementById("swNotify").onclick=function(){S.on=!S.on;save();render();};
+document.getElementById("swBattery").onclick=function(){S.battery=!S.battery;save();render();if(!S.battery&&NAT){try{N.requestIgnoreBattery();}catch(e){}}};
+function spoken(){
+  var out=S.type==="out",verb=out?"bị trừ":"được nhận",amt=out?"150000 VND":"10000000 VND";
+  if(S.fmt==="amount")return verb.charAt(0).toUpperCase()+verb.slice(1)+" "+amt;
+  if(S.fmt==="compact")return "Tài khoản của quý khách "+verb+" "+amt;
+  return "Tài khoản 1234 của quý khách "+verb+" "+amt+". Số dư 12340000 VND. Nội dung: "+(out?"Cà phê sáng":"Lương tháng 12");
+}
+function speak(onFail){
+  if(!("speechSynthesis" in window)){onFail();return;}
+  try{
+    var ss=window.speechSynthesis;ss.cancel();
+    var u=new SpeechSynthesisUtterance(spoken());u.lang="vi-VN";
+    var vs=ss.getVoices();
+    var pick=null;
+    for(var i=0;i<vs.length;i++){if(S.voice&&vs[i].name===S.voice){pick=vs[i];break;}if(!pick&&/^vi/i.test(vs[i].lang))pick=vs[i];}
+    if(pick)u.voice=pick;
+    u.onerror=onFail;
+    ss.speak(u);
+  }catch(e){onFail();}
+}
+document.getElementById("testBtn").onclick=function(){
+  toast(sample());recordSample();if(NAT){try{N.speak({text:spoken()});}catch(e){}return;}
+  var d=0;if(S.o.ting){beep(function(){});d=550;}
+  setTimeout(function(){speak(function(){toast(sample()+" (Không đọc được thành tiếng. Kiểm tra giọng nói tiếng Việt và âm lượng của thiết bị.)");});},d);
+};
+[["segType","type"],["segFmt","fmt"]].forEach(function(p){
+  document.querySelectorAll("#"+p[0]+" button").forEach(function(b){b.onclick=function(){S[p[1]]=b.dataset.v;save();render();};});
+});
+function addBank(){var el=document.getElementById("bankIn"),v=el.value.trim();S.removed=(S.removed||[]).filter(function(z){return z!==v;});if(v&&S.banks.indexOf(v)<0){S.banks.push(v);save();}el.value="";render();}
+var TX=[],ALL=[],curDay="";
+function dkey(ts){var d=new Date(ts);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+curDay=dkey(Date.now());
+function seed(){
+  var n=new Date(),L=[[6,"in",770000,"Vietcombank",9],[5,"in",890000,"MB Bank",10],[5,"out",120000,"BIDV",15],[4,"in",1050000,"Techcombank",11],[3,"in",1500000,"Vietcombank",8],[3,"in",1000000,"ACB",14],[3,"out",300000,"BIDV",16],[2,"in",1500000,"MB Bank",9],[2,"out",75000,"Vietcombank",18],[1,"in",2000000,"Techcombank",10],[1,"out",480000,"BIDV",13],[0,"in",500000,"Vietcombank",9],[0,"out",150000,"Techcombank",12]];
+  return L.map(function(e){return {t:e[1],a:e[2],b:e[3],ts:new Date(n.getFullYear(),n.getMonth(),n.getDate()-e[0],e[4]).getTime()};});
+}
+ALL=seed().concat(S.added||[],NTX);
+function vn(n){return n.toLocaleString("vi-VN");}
+function renderTx(){
+  var inT=0,outT=0;TX.forEach(function(x){if(x.t==="in")inT+=x.a;else outT+=x.a;});
+  var net=inT-outT;
+  function col(label,sum,items){
+    var c=document.createElement("div");c.className="col";
+    var h=document.createElement("div");h.className="ch";
+    var l=document.createElement("div");l.className="l";l.textContent=label;
+    var s=document.createElement("div");s.className="sum";s.textContent=sum;
+    h.appendChild(l);h.appendChild(s);c.appendChild(h);
+    items.forEach(function(x){
+      var it=document.createElement("div");it.className="item";
+      var a=document.createElement("div");a.textContent=(x.t==="in"?"+":"-")+vn(x.a);
+      if(x.t==="in")a.className="pos";
+      it.appendChild(a);
+      if(x.bank){var b=document.createElement("div");b.className="bk";b.textContent=x.b;it.appendChild(b);}
+      c.appendChild(it);
+    });
+    return c;
+  }
+  var box=document.getElementById("cols");box.innerHTML="";
+  box.appendChild(col("Tổng",(net<0?"-":"")+vn(Math.abs(net)),TX.map(function(x){return {t:x.t,a:x.a};})));
+  box.appendChild(col("Tiền vào","+"+vn(inT),TX.filter(function(x){return x.t==="in";}).map(function(x){return {t:x.t,a:x.a,b:x.b,bank:1};})));
+  box.appendChild(col("Tiền ra","-"+vn(outT),TX.filter(function(x){return x.t==="out";}).map(function(x){return {t:x.t,a:x.a,b:x.b,bank:1};})));
+}
+renderTx();
+var REV=[],CNT=0;
+function calcRev(){
+  var n=new Date(),i;REV=[];CNT=0;
+  for(i=6;i>=0;i--){
+    var k=dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i).getTime()),sum=0;
+    ALL.forEach(function(x){if(x.t==="in"&&dkey(x.ts)===k){sum+=x.a;if(i===0)CNT++;}});
+    REV.push(sum);
+  }
+}
+calcRev();
+function shortM(v){return v===0?"0đ":v<1e6?Math.round(v/1e3)+"K":(v/1e6).toFixed(1)+"Tr";}
+function renderReports(){
+  var last=REV[6],prev=REV[5],pct=prev?(last-prev)/prev*100:0;
+  var cards=[["Doanh thu",vn(last)+" đ","c1"],["So với hôm qua",(pct>0?"+":"")+pct.toFixed(1).replace(".",",")+"%","c2"],["Số lượng giao dịch",String(CNT),"c3"],["Trung bình giao dịch",vn(CNT?Math.round(last/CNT):0)+" đ","c4"]];
+  var st=document.getElementById("stats");st.innerHTML="";
+  cards.forEach(function(c){
+    var d=document.createElement("div");d.className="stat "+c[2];
+    var a=document.createElement("div");a.className="sl";a.textContent=c[0];
+    var b=document.createElement("div");b.className="sv";b.textContent=c[1];
+    d.appendChild(a);d.appendChild(b);st.appendChild(d);
+  });
+  var W=360,H=230,L=46,R=14,T=12,B=46,pw=W-L-R,ph=H-T-B,k,i;
+  var mv=Math.max.apply(null,REV),steps=[5e5,1e6,2e6,5e6,1e7,2e7,5e7],step=steps[steps.length-1];
+  for(i=0;i<steps.length;i++){if(mv/steps[i]<=5){step=steps[i];break;}}
+  var mx=Math.max(step,Math.ceil(mv/step)*step),n=mx/step;
+  function X(i){return L+pw*i/6;}
+  function Y(v){return T+ph-ph*v/mx;}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Biểu đồ doanh thu 7 ngày qua" style="width:100%;height:auto;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.03"/></linearGradient></defs>';
+  for(k=0;k<=n;k++){
+    var y=Y(k*step);
+    if(k>0)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke-dasharray="4 3" style="stroke:var(--line)"/>';
+    s+='<text x="'+(L-6)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" style="fill:var(--muted)">'+shortM(k*step)+'</text>';
+  }
+  s+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(T+ph)+'" style="stroke:var(--line)"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" style="stroke:var(--line)"/>';
+  var pts=REV.map(function(v,i){return X(i)+","+Y(v);});
+  s+='<path d="M'+pts.join(" L")+' L'+X(6)+","+(T+ph)+" L"+X(0)+","+(T+ph)+' Z" fill="url(#ag)"/>';
+  s+='<polyline points="'+pts.join(" ")+'" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:var(--accent)"/>';
+  REV.forEach(function(v,i){s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" stroke-width="2" style="fill:var(--surface);stroke:var(--accent)"/>';});
+  var wd=["CN","T2","T3","T4","T5","T6","T7"];
+  for(i=0;i<7;i++){
+    var d=new Date();d.setDate(d.getDate()-(6-i));
+    var dm=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2);
+    s+='<text x="'+X(i)+'" text-anchor="middle" font-size="10" style="fill:var(--muted)"><tspan x="'+X(i)+'" y="'+(H-26)+'">'+wd[d.getDay()]+'</tspan><tspan x="'+X(i)+'" y="'+(H-12)+'">'+dm+'</tspan></text>';
+  }
+  document.getElementById("chart").innerHTML=s+"</svg>";
+}
+renderReports();
+function rebuild(){ALL=seed().concat(S.added,NTX);calcRev();renderReports();showDay();}
+function recordSample(){
+  var out=S.type==="out";
+  S.added.push({t:out?"out":"in",a:out?150000:10000000,b:"Vietcombank",ts:Date.now()});
+  save();rebuild();
+}
+function showDay(){
+  TX=ALL.filter(function(x){return dkey(x.ts)===curDay;});
+  renderTx();
+  var p=curDay.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),today=dkey(Date.now());
+  var wdn=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+  var lab=wdn[dt.getDay()]+", "+p[2]+"/"+p[1]+"/"+p[0];
+  document.getElementById("dayLabel").textContent=TX.length?lab:lab+". Không có giao dịch trong ngày này.";
+  var di=document.getElementById("dayIn");di.value=curDay;di.max=today;
+  document.getElementById("dNext").disabled=curDay>=today;
+  var inT=0,outT=0;TX.forEach(function(x){if(x.t==="in")inT+=x.a;else outT+=x.a;});
+  var net=inT-outT,tb=document.getElementById("totbar");tb.innerHTML="";
+  function cell(cls,txt){var e=document.createElement("div");e.className=cls;e.textContent=txt;tb.appendChild(e);}
+  cell("tt","Tổng ngày "+p[2]+"/"+p[1]+"/"+p[0]);
+  cell("tl","Tiền vào");cell("tl","Tiền ra");cell("tl","Tổng");
+  cell("tv","+"+vn(inT));cell("tv","-"+vn(outT));cell("tv",(net<0?"-":"")+vn(Math.abs(net)));
+  document.getElementById("clrTx").hidden=!S.added.length;
+}
+function moveDay(n){
+  var p=curDay.split("-"),k=dkey(new Date(+p[0],+p[1]-1,+p[2]+n).getTime());
+  if(k>dkey(Date.now()))return;curDay=k;showDay();
+}
+document.getElementById("dPrev").onclick=function(){moveDay(-1);};
+document.getElementById("dNext").onclick=function(){moveDay(1);};
+document.getElementById("dToday").onclick=function(){curDay=dkey(Date.now());showDay();};
+document.getElementById("dayIn").onchange=function(){if(this.value&&this.value<=dkey(Date.now()))curDay=this.value;showDay();};
+document.getElementById("clrTx").onclick=function(){S.added=[];save();if(NAT){try{N.clearTransactions();}catch(e){}NTX=[];}rebuild();};
+showDay();
+document.getElementById("bankAdd").onclick=addBank;
+document.querySelectorAll("[data-k]").forEach(function(b){
+  var k=b.dataset.k;b.setAttribute("aria-checked",S.o[k]);
+  b.onclick=function(){S.o[k]=!S.o[k];b.setAttribute("aria-checked",S.o[k]);save();};
+});
+function upOut(){document.querySelectorAll("#segOut button").forEach(function(x){x.setAttribute("aria-checked",x.dataset.v===S.o.out);});}
+document.querySelectorAll("#segOut button").forEach(function(b){b.onclick=function(){S.o.out=b.dataset.v;save();upOut();};});
+upOut();
+if(!S.o.stream)S.o.stream="media";
+function upStream(){document.querySelectorAll("#segStream button").forEach(function(x){x.setAttribute("aria-checked",x.dataset.v===S.o.stream);});}
+document.querySelectorAll("#segStream button").forEach(function(b){b.onclick=function(){S.o.stream=b.dataset.v;save();upStream();};});
+upStream();
+function fillVoices(){
+  var sel=document.getElementById("voiceSel");if(!("speechSynthesis" in window))return;
+  var vs=speechSynthesis.getVoices();sel.innerHTML="";
+  var a=document.createElement("option");a.value="";a.textContent="Tự động (tiếng Việt)";sel.appendChild(a);
+  vs.forEach(function(v){var o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";if(v.name===S.voice)o.selected=true;sel.appendChild(o);});
+}
+fillVoices();
+if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=fillVoices;
+document.getElementById("voiceSel").onchange=function(){S.voice=this.value;save();};
+function permText(){
+  var el=document.getElementById("permState");
+  if(NAT){try{N.isNotificationAccessGranted().then(function(r){el.textContent=r.granted?"Đã cấp quyền.":"Chưa cấp quyền. Chạm Cấp quyền rồi bật Sổ chi tiêu.";});}catch(e){}return;}
+  if(!("Notification" in window)){el.textContent="Trình duyệt này chưa hỗ trợ.";return;}
+  var p=Notification.permission;
+  el.textContent=p==="granted"?"Đã cấp quyền.":p==="denied"?"Đã bị chặn. Hãy bật lại trong cài đặt trình duyệt.":"Chưa cấp quyền.";
+}
+permText();
+document.getElementById("permBtn").onclick=function(){if(NAT){try{N.openNotificationAccess();}catch(e){}return;}try{Notification.requestPermission().then(permText);}catch(e){permText();}};
+document.getElementById("bankIn").onkeydown=function(e){if(e.key==="Enter")addBank();};
+render();
+function detectBanks(){if(!NAT)return;try{N.getBankApps().then(function(r){var ch=false;(r.apps||[]).forEach(function(a){if(S.banks.indexOf(a)<0&&(S.removed||[]).indexOf(a)<0){S.banks.push(a);ch=true;}});if(ch)save();render();});}catch(e){}}
+function loadNative(){if(!NAT)return;try{N.getTransactions().then(function(r){NTX=r.items||[];rebuild();});}catch(e){}}
+function fillApps(){try{N.getInstalledApps().then(function(r){var dl=document.getElementById("appList");dl.innerHTML="";(r.apps||[]).forEach(function(a){var o=document.createElement("option");o.value=a;dl.appendChild(o);});});}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){permText();loadNative();detectBanks();}});
+if(NAT){var bd=document.querySelector("#custom .block:nth-child(3) .d");if(bd)bd.textContent="Ứng dụng ngân hàng trong máy được nhận diện tự động. Chạm tên để bỏ qua, chạm × để xoá khỏi danh sách. Nếu thiếu ngân hàng nào, gõ tên ứng dụng để thêm.";document.getElementById("devH").hidden=false;document.getElementById("devG").hidden=false;document.querySelectorAll("[data-dev]").forEach(function(b){b.onclick=function(){try{N[b.dataset.dev]();}catch(e){}};});var tb=document.getElementById("ttsBtn");tb.hidden=false;tb.onclick=function(){try{N.openTtsSettings();}catch(e){}};document.getElementById("voiceSel").hidden=true;save();loadNative();fillApps();detectBanks();}
+window.addEventListener("hashchange",show);
+show();
+
+</script>
+</body>
+</html>
